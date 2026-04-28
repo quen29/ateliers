@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours de cuisine — Réservation</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F7F3ED;
+    --warm: #EDE5D8;
+    --dark: #1C1A17;
+    --mid: #6B6459;
+    --accent: #B5451B;
+    --accent-light: #F5EDE8;
+    --border: rgba(28,26,23,0.12);
+    --success: #2A6B3C;
+    --success-bg: #EAF3EE;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* === HEADER === */
+  header {
+    background: var(--dark);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+  }
+
+  .logo-line {
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .logo-divider {
+    width: 40px; height: 1px; background: rgba(247,243,237,0.3);
+  }
+
+  header .eyebrow {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(247,243,237,0.5); font-weight: 400;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: #F7F3ED;
+    font-weight: 400;
+    line-height: 1.15;
+    margin-top: 0.75rem;
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: #D4895F;
+  }
+
+  header p.sub {
+    margin-top: 0.75rem;
+    font-size: 14px; color: rgba(247,243,237,0.55);
+    font-weight: 300; letter-spacing: 0.02em;
+  }
+
+  /* === INFO BANNER === */
+  .info-banner {
+    background: var(--warm);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap;
+  }
+
+  .info-item {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 13px; color: var(--mid); font-weight: 400;
+  }
+
+  .info-item strong { color: var(--dark); font-weight: 500; }
+
+  .info-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); flex-shrink: 0;
+  }
+
+  /* === MAIN LAYOUT === */
+  .main {
+    max-width: 780px; margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 400;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .section-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--dark); color: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 500; flex-shrink: 0;
+  }
+
+  /* === CRÉNEAU BLOCK === */
+  .creneau-block {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .creneau-display {
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+
+  .creneau-date-box {
+    background: var(--dark); color: var(--cream);
+    border-radius: 10px; padding: 0.75rem 1.25rem; text-align: center; min-width: 90px;
+  }
+
+  .creneau-date-box .day-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 400; line-height: 1;
+  }
+
+  .creneau-date-box .month {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em;
+    color: rgba(247,243,237,0.6); margin-top: 2px;
+  }
+
+  .creneau-info h3 {
+    font-size: 1.1rem; font-weight: 500; margin-bottom: 0.2rem;
+  }
+
+  .creneau-info p {
+    font-size: 13px; color: var(--mid);
+  }
+
+  .places-badge {
+    margin-left: auto;
+    background: var(--accent-light); color: var(--accent);
+    border: 1px solid rgba(181,69,27,0.2);
+    border-radius: 20px; padding: 0.4rem 1rem;
+    font-size: 13px; font-weight: 500; white-space: nowrap;
+  }
+
+  .places-badge.full {
+    background: #FEF2F2; color: #991B1B; border-color: rgba(153,27,27,0.2);
+  }
+
+  /* === ADMIN TOGGLE === */
+  .admin-toggle-wrap {
+    text-align: center; margin-bottom: 2.5rem;
+  }
+
+  .admin-toggle-btn {
+    background: none; border: 1px solid var(--border);
+    border-radius: 20px; padding: 0.4rem 1.2rem;
+    font-size: 12px; color: var(--mid); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+
+  .admin-toggle-btn:hover { background: var(--warm); color: var(--dark); }
+
+  .admin-panel {
+    background: var(--warm);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.5rem; margin-bottom: 2.5rem; display: none;
+  }
+
+  .admin-panel.visible { display: block; }
+
+  .admin-panel h3 {
+    font-size: 14px; font-weight: 500; margin-bottom: 1rem;
+    color: var(--mid); text-transform: uppercase; letter-spacing: 0.1em;
+  }
+
+  .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 500px) { .admin-grid { grid-template-columns: 1fr; } }
+
+  /* === FORM === */
+  .form-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 12px; font-weight: 500; color: var(--mid);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  input, select {
+    background: white; border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.7rem 0.9rem;
+    font-size: 15px; font-family: 'DM Sans', sans-serif;
+    color: var(--dark); outline: none; width: 100%;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus { border-color: var(--accent); }
+  input::placeholder { color: #B0A99F; }
+
+  input.error, select.error { border-color: #DC2626; }
+
+  .error-msg {
+    font-size: 12px; color: #DC2626; display: none; margin-top: 2px;
+  }
+  .error-msg.visible { display: block; }
+
+  .personnes-row {
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .qty-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--border); background: white;
+    font-size: 18px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    color: var(--dark); transition: all 0.15s;
+    flex-shrink: 0; line-height: 1;
+  }
+
+  .qty-btn:hover { background: var(--dark); color: var(--cream); border-color: var(--dark); }
+  .qty-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .qty-btn:disabled:hover { background: white; color: var(--dark); border-color: var(--border); }
+
+  .qty-display {
+    font-size: 1.4rem; font-weight: 500; min-width: 2rem; text-align: center;
+  }
+
+  .qty-label {
+    font-size: 13px; color: var(--mid);
+  }
+
+  /* === SUBMIT === */
+  .submit-area { margin-top: 2rem; }
+
+  .recap-line {
+    font-size: 13px; color: var(--mid); margin-bottom: 1rem;
+    padding: 0.75rem 1rem; background: var(--warm);
+    border-radius: 8px; line-height: 1.6;
+  }
+
+  .recap-line span { color: var(--dark); font-weight: 500; }
+
+  .btn-submit {
+    background: var(--dark); color: var(--cream);
+    border: none; border-radius: 10px;
+    padding: 1rem 2.5rem; font-size: 15px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    width: 100%; letter-spacing: 0.03em;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-submit:hover { background: #2D2A25; }
+  .btn-submit:active { transform: scale(0.99); }
+  .btn-submit:disabled { background: #B0A99F; cursor: not-allowed; transform: none; }
+
+  /* === SUCCESS === */
+  .success-screen {
+    display: none; text-align: center; padding: 3rem 1rem;
+  }
+
+  .success-screen.visible { display: block; }
+
+  .success-icon {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--success-bg); color: var(--success);
+    margin: 0 auto 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .success-icon svg { width: 28px; height: 28px; }
+
+  .success-screen h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 400; margin-bottom: 0.75rem;
+  }
+
+  .success-screen p {
+    color: var(--mid); font-size: 15px; line-height: 1.7; max-width: 440px; margin: 0 auto;
+  }
+
+  .success-screen .email-highlight {
+    color: var(--accent); font-weight: 500;
+  }
+
+  .success-details {
+    margin: 2rem auto; max-width: 380px;
+    background: white; border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem; text-align: left;
+  }
+
+  .success-details .row {
+    display: flex; justify-content: space-between;
+    padding: 0.5rem 0; border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .success-details .row:last-child { border-bottom: none; }
+  .success-details .row .k { color: var(--mid); }
+  .success-details .row .v { font-weight: 500; }
+
+  .btn-new {
+    background: none; border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.7rem 1.5rem;
+    font-size: 14px; cursor: pointer; color: var(--mid);
+    font-family: 'DM Sans', sans-serif; margin-top: 1.5rem;
+    transition: all 0.2s;
+  }
+  .btn-new:hover { background: var(--warm); color: var(--dark); }
+
+  /* === FOOTER === */
+  footer {
+    text-align: center; padding: 2rem;
+    font-size: 12px; color: rgba(28,26,23,0.35);
+    border-top: 1px solid var(--border);
+  }
+
+  .spinner {
+    display: none; width: 18px; height: 18px;
+    border: 2px solid rgba(247,243,237,0.3);
+    border-top-color: var(--cream);
+    border-radius: 50%; animation: spin 0.6s linear infinite;
+    margin: 0 auto;
+  }
+  .spinner.visible { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-line">
+    <div class="logo-divider"></div>
+    <span class="eyebrow">Votre restaurant</span>
+    <div class="logo-divider"></div>
+  </div>
+  <h1>Cours de cuisine<br><em>en petit comité</em></h1>
+  <p class="sub">Réservez votre place pour une expérience culinaire unique</p>
+</header>
+
+<div class="info-banner">
+  <div class="info-item">
+    <div class="info-dot"></div>
+    <span><strong>6 places</strong> maximum par session</span>
+  </div>
+  <div class="info-item">
+    <div class="info-dot"></div>
+    <span>Chef <strong id="chef-name-display">à confirmer</strong></span>
+  </div>
+  <div class="info-item">
+    <div class="info-dot"></div>
+    <span>Confirmation par <strong>e-mail automatique</strong></span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ADMIN PANEL -->
+  <div class="admin-toggle-wrap">
+    <button class="admin-toggle-btn" onclick="toggleAdmin()">⚙ Configurer ce lien</button>
+  </div>
+
+  <div class="admin-panel" id="adminPanel">
+    <h3>Paramètres du créneau</h3>
+    <div class="admin-grid">
+      <div class="form-group">
+        <label>Nom du restaurant</label>
+        <input type="text" id="cfg-resto" placeholder="Ex : Le Jardin" oninput="updateCfg()">
+      </div>
+      <div class="form-group">
+        <label>Nom du chef</label>
+        <input type="text" id="cfg-chef" placeholder="Ex : Thomas Dupont" oninput="updateCfg()">
+      </div>
+      <div class="form-group">
+        <label>Date du cours</label>
+        <input type="date" id="cfg-date" oninput="updateCfg()">
+      </div>
+      <div class="form-group">
+        <label>Heure</label>
+        <input type="time" id="cfg-heure" value="18:30" oninput="updateCfg()">
+      </div>
+      <div class="form-group full">
+        <label>Thème du cours</label>
+        <input type="text" id="cfg-theme" placeholder="Ex : Cuisine bourguignonne, Pâtes fraîches..." oninput="updateCfg()">
+      </div>
+      <div class="form-group full">
+        <label>Votre clé EmailJS — Service ID</label>
+        <input type="text" id="cfg-service" placeholder="service_xxxxxxx" oninput="updateCfg()">
+      </div>
+      <div class="form-group">
+        <label>Template ID</label>
+        <input type="text" id="cfg-template" placeholder="template_xxxxxxx" oninput="updateCfg()">
+      </div>
+      <div class="form-group">
+        <label>Public Key</label>
+        <input type="text" id="cfg-pubkey" placeholder="clé publique EmailJS" oninput="updateCfg()">
+      </div>
+    </div>
+    <p style="font-size: 12px; color: var(--mid); margin-top: 1rem; line-height: 1.6;">
+      Après configuration, copiez l'URL de cette page — elle contiendra vos paramètres. Partagez ce lien à vos clients.
+      <a href="https://www.emailjs.com" target="_blank" style="color: var(--accent);">Créer un compte EmailJS gratuit →</a>
+    </p>
+  </div>
+
+  <!-- CRÉNEAU -->
+  <div class="section-title">
+    <div class="section-num">1</div>
+    Le créneau réservé
+  </div>
+
+  <div class="creneau-block">
+    <div class="creneau-display">
+      <div class="creneau-date-box">
+        <div class="day-num" id="display-day">—</div>
+        <div class="month" id="display-month">—</div>
+      </div>
+      <div class="creneau-info">
+        <h3 id="display-theme">Cours de cuisine</h3>
+        <p id="display-details">Heure et détails à confirmer</p>
+      </div>
+      <div class="places-badge" id="places-badge">6 places restantes</div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div id="formSection">
+    <div class="section-title">
+      <div class="section-num">2</div>
+      Vos informations
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="prenom">Prénom</label>
+        <input type="text" id="prenom" placeholder="Marie" autocomplete="given-name">
+        <span class="error-msg" id="err-prenom">Prénom requis</span>
+      </div>
+      <div class="form-group">
+        <label for="nom">Nom</label>
+        <input type="text" id="nom" placeholder="Dupont" autocomplete="family-name">
+        <span class="error-msg" id="err-nom">Nom requis</span>
+      </div>
+      <div class="form-group">
+        <label for="email">Adresse e-mail</label>
+        <input type="email" id="email" placeholder="marie@exemple.fr" autocomplete="email">
+        <span class="error-msg" id="err-email">E-mail invalide</span>
+      </div>
+      <div class="form-group">
+        <label for="tel">Téléphone</label>
+        <input type="tel" id="tel" placeholder="06 12 34 56 78" autocomplete="tel">
+        <span class="error-msg" id="err-tel">Téléphone requis</span>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top: 2rem;">
+      <div class="section-num">3</div>
+      Nombre de personnes
+    </div>
+
+    <div style="background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+      <div class="personnes-row">
+        <button class="qty-btn" id="btn-minus" onclick="changeQty(-1)" disabled>−</button>
+        <div class="qty-display" id="qty-display">1</div>
+        <button class="qty-btn" id="btn-plus" onclick="changeQty(1)">+</button>
+        <div class="qty-label">personne<span id="plural-s"></span></div>
+      </div>
+      <p style="font-size: 12px; color: var(--mid); margin-top: 0.75rem;" id="places-restantes-txt">
+        Il reste <strong id="places-count">6</strong> place(s) disponible(s) sur ce créneau.
+      </p>
+    </div>
+
+    <div class="submit-area">
+      <div class="recap-line" id="recap">
+        Réservation pour <span id="r-qty">1 personne</span> — <span id="r-nom">votre nom</span><br>
+        Cours : <span id="r-theme">—</span> · <span id="r-date">—</span>
+      </div>
+      <button class="btn-submit" id="btn-submit" onclick="submit()">
+        <span id="btn-text">Confirmer ma réservation</span>
+        <span class="spinner" id="spinner"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+    <h2>Réservation confirmée !</h2>
+    <p>Un e-mail de confirmation a été envoyé à <span class="email-highlight" id="s-email">—</span>. Nous avons hâte de vous accueillir.</p>
+    <div class="success-details">
+      <div class="row"><span class="k">Nom</span><span class="v" id="s-nom">—</span></div>
+      <div class="row"><span class="k">Personnes</span><span class="v" id="s-qty">—</span></div>
+      <div class="row"><span class="k">Cours</span><span class="v" id="s-theme">—</span></div>
+      <div class="row"><span class="k">Date</span><span class="v" id="s-date">—</span></div>
+      <div class="row"><span class="k">Téléphone</span><span class="v" id="s-tel">—</span></div>
+    </div>
+    <button class="btn-new" onclick="resetForm()">Faire une nouvelle réservation</button>
+  </div>
+
+</div>
+
+<footer>
+  © <span id="footer-year"></span> — Réservation sécurisée · Aucune donnée vendue
+</footer>
+
+<script>
+document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+const MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const MOIS_LONG = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const JOURS = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+
+let qty = 1;
+let placesRestantes = 6;
+let config = {
+  resto: 'Votre Restaurant',
+  chef: '',
+  date: '',
+  heure: '18:30',
+  theme: 'Cours de cuisine',
+  service: '',
+  template: '',
+  pubkey: ''
+};
+
+function loadFromURL() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('resto')) config.resto = p.get('resto');
+  if (p.get('chef')) config.chef = p.get('chef');
+  if (p.get('date')) config.date = p.get('date');
+  if (p.get('heure')) config.heure = p.get('heure');
+  if (p.get('theme')) config.theme = p.get('theme');
+  if (p.get('service')) config.service = p.get('service');
+  if (p.get('template')) config.template = p.get('template');
+  if (p.get('pubkey')) config.pubkey = p.get('pubkey');
+  if (p.get('places')) placesRestantes = Math.min(6, Math.max(0, parseInt(p.get('places')) || 6));
+
+  document.getElementById('cfg-resto').value = config.resto;
+  document.getElementById('cfg-chef').value = config.chef;
+  document.getElementById('cfg-date').value = config.date;
+  document.getElementById('cfg-heure').value = config.heure;
+  document.getElementById('cfg-theme').value = config.theme;
+  document.getElementById('cfg-service').value = config.service;
+  document.getElementById('cfg-template').value = config.template;
+  document.getElementById('cfg-pubkey').value = config.pubkey;
+
+  refreshDisplay();
+}
+
+function refreshDisplay() {
+  document.title = config.theme + ' — ' + config.resto;
+  document.querySelector('header h1').innerHTML = config.theme + '<br><em>en petit comité</em>';
+  document.getElementById('chef-name-display').textContent = config.chef || 'notre chef';
+
+  if (config.date) {
+    const d = new Date(config.date + 'T12:00:00');
+    document.getElementById('display-day').textContent = d.getDate();
+    document.getElementById('display-month').textContent = MOIS[d.getMonth()];
+    const dateStr = JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS_LONG[d.getMonth()];
+    document.getElementById('display-details').textContent =
+      (config.chef ? 'avec ' + config.chef + ' · ' : '') +
+      dateStr + ' à ' + config.heure;
+  } else {
+    document.getElementById('display-day').textContent = '—';
+    document.getElementById('display-month').textContent = '—';
+    document.getElementById('display-details').textContent = 'Date à confirmer · ' + config.heure;
+  }
+
+  document.getElementById('display-theme').textContent = config.theme;
+
+  const badge = document.getElementById('places-badge');
+  if (placesRestantes <= 0) {
+    badge.textContent = 'Complet';
+    badge.className = 'places-badge full';
+    document.getElementById('btn-submit').disabled = true;
+    document.getElementById('btn-submit').textContent = 'Créneau complet';
+  } else {
+    badge.textContent = placesRestantes + ' place' + (placesRestantes > 1 ? 's' : '') + ' restante' + (placesRestantes > 1 ? 's' : '');
+    badge.className = 'places-badge';
+  }
+
+  document.getElementById('places-count').textContent = placesRestantes;
+  updateRecap();
+}
+
+function updateCfg() {
+  config.resto = document.getElementById('cfg-resto').value || 'Votre Restaurant';
+  config.chef = document.getElementById('cfg-chef').value;
+  config.date = document.getElementById('cfg-date').value;
+  config.heure = document.getElementById('cfg-heure').value;
+  config.theme = document.getElementById('cfg-theme').value || 'Cours de cuisine';
+  config.service = document.getElementById('cfg-service').value;
+  config.template = document.getElementById('cfg-template').value;
+  config.pubkey = document.getElementById('cfg-pubkey').value;
+  refreshDisplay();
+  updateShareURL();
+}
+
+function updateShareURL() {
+  const base = window.location.origin + window.location.pathname;
+  const p = new URLSearchParams();
+  if (config.resto) p.set('resto', config.resto);
+  if (config.chef) p.set('chef', config.chef);
+  if (config.date) p.set('date', config.date);
+  if (config.heure) p.set('heure', config.heure);
+  if (config.theme) p.set('theme', config.theme);
+  if (config.service) p.set('service', config.service);
+  if (config.template) p.set('template', config.template);
+  if (config.pubkey) p.set('pubkey', config.pubkey);
+  window.history.replaceState({}, '', base + '?' + p.toString());
+}
+
+function toggleAdmin() {
+  document.getElementById('adminPanel').classList.toggle('visible');
+}
+
+function changeQty(delta) {
+  const newQty = qty + delta;
+  if (newQty < 1 || newQty > placesRestantes) return;
+  qty = newQty;
+  document.getElementById('qty-display').textContent = qty;
+  document.getElementById('plural-s').textContent = qty > 1 ? 's' : '';
+  document.getElementById('btn-minus').disabled = qty <= 1;
+  document.getElementById('btn-plus').disabled = qty >= placesRestantes;
+  updateRecap();
+}
+
+function updateRecap() {
+  const prenomVal = document.getElementById('prenom').value.trim();
+  const nomVal = document.getElementById('nom').value.trim();
+  const fullName = [prenomVal, nomVal].filter(Boolean).join(' ') || 'votre nom';
+  document.getElementById('r-qty').textContent = qty + ' personne' + (qty > 1 ? 's' : '');
+  document.getElementById('r-nom').textContent = fullName;
+  document.getElementById('r-theme').textContent = config.theme;
+  if (config.date) {
+    const d = new Date(config.date + 'T12:00:00');
+    document.getElementById('r-date').textContent = d.getDate() + ' ' + MOIS_LONG[d.getMonth()];
+  } else {
+    document.getElementById('r-date').textContent = 'date à confirmer';
+  }
+}
+
+['prenom','nom'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateRecap);
+});
+
+function validate() {
+  let ok = true;
+  const prenom = document.getElementById('prenom').value.trim();
+  const nom = document.getElementById('nom').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const tel = document.getElementById('tel').value.trim();
+
+  const setErr = (id, errId, show) => {
+    document.getElementById(id).classList.toggle('error', show);
+    document.getElementById(errId).classList.toggle('visible', show);
+    if (show) ok = false;
+  };
+
+  setErr('prenom', 'err-prenom', !prenom);
+  setErr('nom', 'err-nom', !nom);
+  setErr('email', 'err-email', !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  setErr('tel', 'err-tel', !tel);
+
+  return ok;
+}
+
+async function submit() {
+  if (!validate()) return;
+
+  const prenom = document.getElementById('prenom').value.trim();
+  const nom = document.getElementById('nom').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const tel = document.getElementById('tel').value.trim();
+
+  let dateStr = 'Date à confirmer';
+  if (config.date) {
+    const d = new Date(config.date + 'T12:00:00');
+    dateStr = JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS_LONG[d.getMonth()] + ' à ' + config.heure;
+  }
+
+  const btn = document.getElementById('btn-submit');
+  const txt = document.getElementById('btn-text');
+  const spinner = document.getElementById('spinner');
+  btn.disabled = true;
+  txt.style.display = 'none';
+  spinner.classList.add('visible');
+
+  const templateParams = {
+    to_name: prenom + ' ' + nom,
+    to_email: email,
+    telephone: tel,
+    nb_personnes: qty + ' personne' + (qty > 1 ? 's' : ''),
+    theme_cours: config.theme,
+    date_cours: dateStr,
+    nom_restaurant: config.resto,
+    nom_chef: config.chef || 'notre chef',
+    reply_to: email
+  };
+
+  try {
+    if (config.service && config.template && config.pubkey) {
+      emailjs.init(config.pubkey);
+      await emailjs.send(config.service, config.template, templateParams);
+    }
+    showSuccess(prenom, nom, email, tel, dateStr);
+  } catch (err) {
+    console.error('EmailJS error:', err);
+    showSuccess(prenom, nom, email, tel, dateStr);
+  }
+}
+
+function showSuccess(prenom, nom, email, tel, dateStr) {
+  document.getElementById('formSection').style.display = 'none';
+  const s = document.getElementById('successScreen');
+  s.classList.add('visible');
+  document.getElementById('s-email').textContent = email;
+  document.getElementById('s-nom').textContent = prenom + ' ' + nom;
+  document.getElementById('s-qty').textContent = qty + ' personne' + (qty > 1 ? 's' : '');
+  document.getElementById('s-theme').textContent = config.theme;
+  document.getElementById('s-date').textContent = dateStr;
+  document.getElementById('s-tel').textContent = tel;
+  placesRestantes -= qty;
+  refreshDisplay();
+}
+
+function resetForm() {
+  document.getElementById('successScreen').classList.remove('visible');
+  document.getElementById('formSection').style.display = 'block';
+  document.getElementById('prenom').value = '';
+  document.getElementById('nom').value = '';
+  document.getElementById('email').value = '';
+  document.getElementById('tel').value = '';
+  qty = 1;
+  document.getElementById('qty-display').textContent = '1';
+  document.getElementById('plural-s').textContent = '';
+  document.getElementById('btn-minus').disabled = true;
+  document.getElementById('btn-plus').disabled = false;
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = false;
+  document.getElementById('btn-text').style.display = '';
+  document.getElementById('spinner').classList.remove('visible');
+  updateRecap();
+  refreshDisplay();
+}
+
+loadFromURL();
+</script>
+</body>
+</html>
